@@ -407,9 +407,9 @@ function renderAvy() {
   $('avy').innerHTML = `<a class="cam-link" href="${esc(a.url)}" target="_blank" rel="noopener"><span><b>${esc(a.name)}</b><br><small class="muted">${R.kind === 'backcountry' ? 'Read the full forecast before you go' : 'For terrain outside the ski area boundary'}</small></span>${ICON.external}</a>`;
 }
 
-// Cams. Pictures (Alta, Snowbird) sit right on the page, reload every minute while the Cams tab is
-// open, and open full screen on a tap. YouTube streams (Brighton, Solitude) show a still frame and
-// start the player when tapped, so the page stays light. A resort with neither links to its page.
+// Cams. Pictures (Bachelor, Hoodoo, the road cams) sit right on the page, reload every minute while the Cams tab is
+// open, and open full screen on a tap. YouTube streams (none yet) show a still frame and
+// start the player when tapped, so the page stays light. A place with neither (Meadows, video only) links to its page.
 const CAM_REFRESH_MS = 60e3;
 const camSrc = src => `${src}${src.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / CAM_REFRESH_MS)}`;
 function renderCams() {

@@ -7,7 +7,7 @@
     "tumalo": "Summit 7,779 ft at 44.0054, -121.6427 (USGS GNIS / Wikipedia). Dutchman Flat 6,279 ft at 44.0104, -121.6711 (USGS GNIS via TopoQuest). Forecast point: east bowl, halfway between the sno-park and the summit (approximate). SNOTEL: Three Creeks Meadow (above).",
     "tamrim": "Tam McArthur Rim above Three Creek Lake, USGS Broken Top quad. Lake about 6,550 ft, rim top about 7,700 ft; point on the rim's north-facing slopes (approximate, Bill to check). SNOTEL: Three Creeks Meadow (above), about 4 km away.",
     "avalanche": "Central Oregon Avalanche Center (coavalanche.org) covers the Central Cascades; Northwest Avalanche Center (nwac.us) covers Mt Hood.",
-    "cams": "Amar Andalkar's mountain webcam pages (skimountaineer.com), which gather each area's public cams on one page."
+    "cams": "Each area's own webcam page: mtbachelor.com/the-mountain/webcams (pictures from api.mtbachelor.com), hoodoo.com/the-mountain/webcams (pictures from santiampsp.org, the Santiam Pass Ski Patrol), skihood.com/mountain-report/mountain-cams (live video only, so the app links to it). Century Drive road cams from ODOT TripCheck. Tam Rim has no cam of its own, so it shows Bachelor's. Checked 2026-12-18; skimountaineer.com was dropped because its HTTPS certificate is invalid."
   },
   "resorts": [
     {
@@ -23,7 +23,21 @@
       "site": "https://www.mtbachelor.com",
       "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 17.5 },
       "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
-      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Bachelor-MtnWebCams.html", "youtube": [] }
+      "cams": {
+        "page": "https://www.mtbachelor.com/the-mountain/webcams/",
+        "images": [
+          { "name": "Snow stake", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/14" },
+          { "name": "Top of Cloudchaser", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/17" },
+          { "name": "Top of Sunrise", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/8" },
+          { "name": "Top of Outback", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/9" },
+          { "name": "Outback lift", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/11" },
+          { "name": "Sunrise base", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/5" },
+          { "name": "West Village base", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/3" },
+          { "name": "West Village", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/13" },
+          { "name": "Nordic Center", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/16" }
+        ],
+        "youtube": []
+      }
     },
     {
       "id": "hoodoo",
@@ -38,7 +52,20 @@
       "site": "https://skihoodoo.com",
       "snotel": { "name": "Hogg Pass", "triplet": "526:OR:SNTL", "ft": 4800, "lat": 44.4167, "lon": -121.85, "km": 1.6 },
       "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
-      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Santiam-MtnWebCams.html", "youtube": [] }
+      "cams": {
+        "page": "https://hoodoo.com/the-mountain/webcams/",
+        "images": [
+          { "name": "Base area", "src": "https://santiampsp.org/wx/weather16.jpg" },
+          { "name": "Top of Manzanita", "src": "https://santiampsp.org/wx/weather3.jpg" },
+          { "name": "Top of Ed", "src": "https://santiampsp.org/wx/weather2.jpg" },
+          { "name": "Gripper from top of Ed", "src": "https://santiampsp.org/wx/weather2b.jpg" },
+          { "name": "Top of Easy Rider", "src": "https://santiampsp.org/wx/weather4.jpg" },
+          { "name": "Top of Green", "src": "https://santiampsp.org/wx/weather1.jpg" },
+          { "name": "Parking lot", "src": "https://santiampsp.org/wx/weather12.jpg" },
+          { "name": "Parking lot 2", "src": "https://santiampsp.org/wx/weather10.jpg" }
+        ],
+        "youtube": []
+      }
     },
     {
       "id": "meadows",
@@ -53,7 +80,10 @@
       "site": "https://www.skihood.com",
       "snotel": { "name": "Mt Hood Test Site", "triplet": "651:OR:SNTL", "ft": 5380, "lat": 45.3167, "lon": -121.7167, "km": 4.2 },
       "avy": { "name": "Northwest Avalanche Center", "short": "NWAC", "url": "https://nwac.us/avalanche-forecast/#/mt-hood" },
-      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Hood-MtnWebCams.html", "youtube": [] }
+      "cams": {
+        "page": "https://www.skihood.com/mountain-report/mountain-cams",
+        "youtube": []
+      }
     },
     {
       "id": "tumalo",
@@ -67,7 +97,16 @@
       "opening": null,
       "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 15.1 },
       "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
-      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Bachelor-MtnWebCams.html", "youtube": [] }
+      "cams": {
+        "page": "https://www.mtbachelor.com/the-mountain/webcams/",
+        "images": [
+          { "name": "Bachelor snow stake", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/14" },
+          { "name": "Century Dr, looking uphill", "src": "https://tripcheck.com/RoadCams/cams/Century%20Dr%20at%20MP%2021.11%20W_pid3557.JPG" },
+          { "name": "Century Dr, looking downhill", "src": "https://tripcheck.com/RoadCams/cams/Century%20Dr%20at%20MP%2021.11%20E_pid3545.JPG" },
+          { "name": "Bachelor Nordic Center", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/16" }
+        ],
+        "youtube": []
+      }
     },
     {
       "id": "tamrim",
@@ -81,7 +120,15 @@
       "opening": null,
       "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 4.4 },
       "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
-      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Bachelor-MtnWebCams.html", "youtube": [] }
+      "cams": {
+        "page": "https://www.mtbachelor.com/the-mountain/webcams/",
+        "images": [
+          { "name": "Bachelor snow stake", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/14" },
+          { "name": "Bachelor, top of Cloudchaser", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/17" },
+          { "name": "Bachelor, West Village base", "src": "https://api.mtbachelor.com/api/v1/cams/mtn/3" }
+        ],
+        "youtube": []
+      }
     }
   ]
 }
