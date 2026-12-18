@@ -45,6 +45,8 @@ This uses only the standard library. It needs network access to `previous-runs-a
 
 ## Host it
 
+This copy publishes itself: Cloudflare builds and deploys the `empty-moon-66b7` worker on every push to `main` (https://empty-moon-66b7.libtec7.workers.dev).
+
 **Easiest (no command line):** in the Cloudflare dashboard, go to Workers & Pages → Create → upload assets, and drag in this folder. You get a `*.workers.dev` or `*.pages.dev` link. Open it in Safari, tap Share → Add to Home Screen.
 
 **With the Worker** (adds an Open-Meteo pass-through for when the free API rate-limits a phone network, and refreshes the offline copy on each deploy):
