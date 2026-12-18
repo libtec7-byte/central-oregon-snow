@@ -505,8 +505,69 @@ function build({ data, errors }) {
   };
 }
 
+// ---------- what the blend said the day before ----------
+// For the Report tab's "forecast vs. what fell": each past day's snow as this app's blend would have
+// given it one day ahead, from Open-Meteo's Previous Runs archive (each model's run from the day
+// before), with the same lead-1 corrections, weights and snow ratios as the forecast. It's worked out
+// where the calibration was measured (calibrate.py): at the SNOTEL when that's over 3 km from the
+// forecast point (Bachelor, Tumalo, Tam Rim), else at the point, so it lines up with the SNOTEL's
+// measured days. Days are local standard time, like SNOTEL's and the calibration's.
+const HINDCAST_VARS = ['precipitation', 'temperature_2m', 'temperature_700hPa', 'wind_direction_700hPa', 'wind_speed_700hPa'];
+async function getHindcast(r, calib, days = 16) {
+  const far = (r.snotel?.km || 0) > 3;
+  const at = far ? { lat: r.snotel.lat, lon: r.snotel.lon, elevM: Math.round(r.snotel.ft * 0.3048) } : r.point;
+  const key = `${r.id}-hindcast-1`;
+  try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3 * 3600e3) return c; } catch { /* fetch fresh */ }
+  const q = omQuery({
+    hourly: HINDCAST_VARS.map(v => `${v}_previous_day1`).join(','), models: MODELS.map(m => m.id).join(','),
+    past_days: days, forecast_days: 1, timezone: 'GMT',
+  }, at);
+  const res = await getJSON('https://previous-runs-api.open-meteo.com/v1/forecast?' + q, 15000)
+    .catch(e => viaSite('previous', q).catch(() => { throw e; }));
+  const h = res.hourly, table = calib?.snow_ratio || null, weights = weightsAt(calib, 1);
+  const tz = r.tz || TZ;
+  // GMT hour -> local key (for the temperature table) and local standard-time date (for the day)
+  const localOf = t => localKey(new Date(t + 'Z'), tz);
+  const stdDate = t => { const d = new Date(Date.parse(t + 'Z') - 8 * 3600e3); return d.toISOString().slice(0, 10); };
+  const v = (name, m, i) => h[`${name}_previous_day1_${m}`]?.[i] ?? null;
+  // Storm direction per day, as in build()
+  const flowAcc = {};
+  h.time.forEach((t, i) => {
+    for (const m of MODELS) {
+      const wd = v('wind_direction_700hPa', m.id, i), ws = v('wind_speed_700hPa', m.id, i);
+      if (wd == null || ws == null) continue;
+      const a = flowAcc[stdDate(t)] ||= [0, 0];
+      a[0] += ws * Math.sin(wd * Math.PI / 180); a[1] += ws * Math.cos(wd * Math.PI / 180);
+    }
+  });
+  const out = {};
+  const nowMs = Date.now();
+  h.time.forEach((t, i) => {
+    if (Date.parse(t + 'Z') > nowMs) return;
+    const day = stdDate(t), lk = localOf(t);
+    const f = flowAcc[day], sector = f ? flowSector((Math.atan2(f[0], f[1]) * 180 / Math.PI + 360) % 360) : null;
+    const snow = {}, water = {};
+    for (const m of MODELS) {
+      const w = v('precipitation', m.id, i), tr = v('temperature_2m', m.id, i);
+      if (w == null || tr == null) continue;
+      const x = SNOW.hour({ water: w, tempF: tr + tempBiasAt(calib, null, m.id, 1, lk, w >= 0.01), temp700F: v('temperature_700hPa', m.id, i) },
+        factorAt(calib, m.id, 1) * directionAt(calib, m.id, sector), table);
+      if (x) { snow[m.id] = x.snow; water[m.id] = x.water; }
+    }
+    const s = SNOW.blend(snow, weights), w = SNOW.blend(water, weights);
+    if (s == null) return;
+    const d = out[day] ||= { snow: 0, water: 0, hours: 0 };
+    d.snow += s; d.water += w; d.hours++;
+  });
+  // Only whole days (24 hours) count
+  const daysOut = Object.fromEntries(Object.entries(out).filter(([, d]) => d.hours >= 24).map(([k, d]) => [k, { snow: d.snow, water: d.water }]));
+  const result = { at: Date.now(), where: far ? r.snotel.name : 'forecast point', days: daysOut };
+  try { localStorage.setItem(key, JSON.stringify(result)); } catch { /* quota or private mode */ }
+  return result;
+}
+
 // When imported as a module (the worker), these become globals as they already are in the browser
 Object.assign(globalThis, {
   POINT, ATWATER, loadResorts, resortById, TZ, DAYS, POWDER_IN, ENSEMBLE_FROM_DAY, TEMP_SPREAD_F, MODELS, ENSEMBLES, HOURLY_VARS, leadOf, tempBiasAt, rollingTempBias, mstOf, flowSector,
-  localKey, dateOf, hourOf, addDays, dow, dom, skiDay, getJSON, omQuery, getForecast, fetchAll, build,
+  localKey, dateOf, hourOf, addDays, dow, dom, skiDay, getJSON, omQuery, getForecast, fetchAll, build, getHindcast,
 });

@@ -206,7 +206,13 @@ function renderCumulative(b) {
   svg.querySelector('#cum-hit').addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
 }
 
+// The blend's day-before forecast for the same days (getHindcast), drawn over What fell once it loads
+let hind = null, obsData = null;
+function loadHindcast(calib) {
+  getHindcast(R, calib).then(h => { hind = h; if (obsData) renderObserved(obsData); }).catch(e => console.warn('day-before forecast:', e));
+}
 function renderObserved(data) {
+  obsData = data;
   const el = $('observed');
   const d = data.snotel?.[0]?.data;
   if (!d) { el.innerHTML = '<p class="muted">SNOTEL data unavailable right now.</p>'; return; }
@@ -224,7 +230,20 @@ function renderObserved(data) {
   const last = daily.slice(-15);
   const sums = [[0, 5], [5, 10], [10, 15]].map(([a, z]) => last.slice(-z, a ? -a : undefined));
   const latest = daily.at(-1);
-  const max = Math.max(4, ...last.map(x => x.gain));
+  const fc = dt => hind?.days?.[dt] || null;
+  const max = Math.max(4, ...last.map(x => Math.max(x.gain, fc(x.date)?.snow || 0)));
+  // Forecast vs. what fell, over the days both have (SNOTEL depth gain settles, so it reads a little
+  // under a snowfall total; the water is the fairer check, and the one the calibration uses)
+  const both = last.filter(x => fc(x.date) && x.change != null);
+  const fcIn = v => v < 0.5 ? '0' : Math.round(v);
+  const cmp = both.length >= 3 ? (() => {
+    const fs = both.reduce((a, x) => a + fc(x.date).snow, 0), os = both.reduce((a, x) => a + x.gain, 0);
+    const wb = both.filter(x => x.water != null);
+    const fw = wb.reduce((a, x) => a + fc(x.date).water, 0), ow = wb.reduce((a, x) => a + x.water, 0);
+    return `<div class="obs-cmp"><span>Last ${both.length} days</span>
+      <div><b>${Math.round(os)}"</b><small>fell</small></div><div><b class="fc">${Math.round(fs)}"</b><small>forecast the day before</small></div>
+      <p class="muted">Water: ${ow.toFixed(2)}" fell, ${fw.toFixed(2)}" forecast. Forecast worked out ${hind.where === 'forecast point' ? 'at the forecast point' : `at the ${esc(hind.where)} SNOTEL`}, the same way as today's. Measured snow settles, so it reads a bit under a snowfall total; the water is the fairer check.</p></div>`;
+  })() : '';
   el.innerHTML = `
     <div class="obs-tiles">
       <div class="tile"><b>${latest?.depth ?? '–'}"</b><span>Snow depth</span></div>
@@ -236,8 +255,10 @@ function renderObserved(data) {
       const g = sums[i];
       return `<div><span>${lbl}</span><b>${g.reduce((s, x) => s + x.gain, 0)}"</b><small>${g.reduce((s, x) => s + (x.water || 0), 0).toFixed(2)}" water</small></div>`;
     }).join('')}</div>
-    <div class="bars obs">${last.map(x => `<div class="bar" data-tip="${esc(`${dow(x.date)} ${dom(x.date)}: depth ${x.depth ?? '–'}" (${x.change == null ? '–' : (x.change > 0 ? '+' : '') + x.change}") · water ${x.water == null ? '–' : x.water.toFixed(2)}" · ${x.temp ?? '–'}°F`)}">
-      <div class="area"><i style="height:${Math.max(2, 100 * x.gain / max)}%">${x.gain ? `<span class="bv">${x.gain}</span>` : ''}</i></div><span class="bd">${dow(x.date)[0]}<br>${dom(x.date)}</span></div>`).join('')}</div>
+    <div class="bars obs">${last.map(x => { const f = fc(x.date); return `<div class="bar" data-tip="${esc(`${dow(x.date)} ${dom(x.date)}: depth ${x.depth ?? '–'}" (${x.change == null ? '–' : (x.change > 0 ? '+' : '') + x.change}") · water ${x.water == null ? '–' : x.water.toFixed(2)}" · ${x.temp ?? '–'}°F${f ? ` · forecast the day before ${fcIn(f.snow)}" (${f.water.toFixed(2)}" water)` : ''}`)}">
+      <div class="area"><i style="height:${Math.max(2, 100 * x.gain / max)}%">${x.gain ? `<span class="bv">${x.gain}</span>` : ''}</i>${f && f.snow >= 0.5 ? `<s class="fc-mark" style="bottom:${100 * f.snow / max}%"></s>` : ''}</div><span class="bd">${dow(x.date)[0]}<br>${dom(x.date)}</span></div>`; }).join('')}</div>
+    ${hind ? `<div class="obs-key"><span><i class="k-fell"></i>Fell</span><span><i class="k-fc"></i>Forecast the day before</span></div>` : ''}
+    ${cmp}
   `;
 }
 
@@ -541,6 +562,7 @@ async function load(force) {
       const down = errs.filter(([k]) => !OPTIONAL.includes(k));
       $('status').innerHTML = [`${ft(R.point.ft)} ft`, res.saved ? `saved ${when} · updating…` : `updated ${when}`, ...(!res.data.calib ? ['<span title="No calibration file yet: run tools/calibrate.py">raw models</span>'] : []), ...(down.length ? [`<span class="warn">${down.length} source${down.length > 1 ? 's' : ''} down</span>`] : [])]
         .map(t => `<span class="part">${t}</span>`).join('');
+      if (!res.saved && !hind) loadHindcast(res.data.calib);
       if (!res.saved) $('alerts').insertAdjacentHTML('beforeend', down.length ? `<div class="alert"><b>Some sources didn't answer:</b> ${esc(down.map(([k]) => k).join(', '))}. The rest of the blend is shown.</div>` : '');
       window.resortForecast = b; // handy for poking at numbers in the console
     };

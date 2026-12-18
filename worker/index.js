@@ -39,7 +39,9 @@ const OM_UP = {
 const OM_MAX_AGE = 900;
 async function openMeteo(request, url, kind) {
   const lat = +url.searchParams.get('latitude'), lon = +url.searchParams.get('longitude');
-  if (!resortsCfg.resorts.some(r => Math.abs(r.point.lat - lat) < 0.001 && Math.abs(r.point.lon - lon) < 0.001)) return new Response('Not found', { status: 404 });
+  // Each place's forecast point, and its SNOTEL (the Report tab's day-before forecast is worked out there)
+  const near = p => p && Math.abs(p.lat - lat) < 0.001 && Math.abs(p.lon - lon) < 0.001;
+  if (!resortsCfg.resorts.some(r => near(r.point) || near(r.snotel))) return new Response('Not found', { status: 404 });
   const cache = caches.default, key = new Request(url.toString());
   const hit = await cache.match(key);
   if (hit) return hit;

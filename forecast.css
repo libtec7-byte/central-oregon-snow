@@ -154,6 +154,18 @@ th small, td small { display: block; font-size: 10px; color: var(--muted); font-
 /* each day's number sits just above its own bar, inside the area's headroom */
 .bars.obs .bar .area { padding-top: 16px; }
 .bars.obs .bv { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); height: auto; margin: 0 0 2px; font-style: normal; line-height: 14px; white-space: nowrap; color: var(--text); }
+.bars.obs .bar .area { position: relative; }
+.fc-mark { position: absolute; left: 12%; right: 12%; height: 0; border-top: 2px dashed var(--text); text-decoration: none; pointer-events: none; }
+.obs-key { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); font-size: var(--fs-xs); color: var(--muted); }
+.obs-key i { display: inline-block; width: 14px; vertical-align: middle; margin-right: 4px; }
+.obs-key .k-fell { height: 8px; background: var(--s1); border-radius: 2px; }
+.obs-key .k-fc { height: 0; border-top: 2px dashed var(--text); }
+.obs-cmp { display: grid; grid-template-columns: 1fr auto auto; gap: var(--sp-1) var(--sp-3); align-items: baseline; margin-top: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
+.obs-cmp > span { color: var(--muted); font-size: var(--fs-sm); }
+.obs-cmp div { text-align: right; }
+.obs-cmp b { font-size: var(--fs-lg); }
+.obs-cmp small { display: block; color: var(--muted); font-size: var(--fs-xs); }
+.obs-cmp p { grid-column: 1 / -1; margin: var(--sp-1) 0 0; font-size: var(--fs-xs); }
 
 .afd pre { white-space: pre-wrap; font-size: var(--fs-xs); line-height: 1.55; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-3); max-height: 420px; overflow: auto; }
 .afd-lead { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); }
