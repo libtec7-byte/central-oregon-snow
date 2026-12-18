@@ -9,5 +9,7 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/sw.js"]   // sw.js gets the deploy's version stamped in
   },
-  "version_metadata": { "binding": "VERSION" }
+  "version_metadata": { "binding": "VERSION" },
+  // Preview builds for branches other than main (wrangler preview): same bindings as production
+  "previews": { "version_metadata": { "binding": "VERSION" } }
 }
