@@ -1,0 +1,87 @@
+{
+  "what": "Each place's forecast point, nearest SNOTEL, avalanche center and cams, with sources. The NWS grid cell is looked up at run time from api.weather.gov/points (forecast-data.js), so it isn't stored here.",
+  "sources": {
+    "bachelor": "Base 5,700 ft (West Village) and summit 9,065 ft (NWS Portland Cascades elevation list; snowpnw.pages.dev). Forecast point: halfway between base and summit, on the north side of the mountain below Pine Marten (approximate; Bill to check). SNOTEL: Three Creeks Meadow 815:OR:SNTL, 5,690 ft, 44.1442, -121.641 (NRCS; OpenSnow lists it as Bachelor's nearest).",
+    "hoodoo": "Base 4,668 ft, top 5,703 ft (skihoodoo.com). Forecast point: halfway between, on Hoodoo Butte's northeast face (approximate). SNOTEL: Hogg Pass 526:OR:SNTL, 4,800 ft, 44 deg 25 min N 121 deg 51 min W (NRCS site page).",
+    "meadows": "Base 4,523 ft, summit 7,300 ft, main lodge 5,366 ft at 45.3318, -121.6650 (Wikipedia, USGS GNIS via topozone). Forecast point: halfway between base and summit, just above the main lodge (approximate). SNOTEL: Mt Hood Test Site 651:OR:SNTL, 5,380 ft, 45 deg 19 min N 121 deg 43 min W (NRCS site page).",
+    "tumalo": "Summit 7,779 ft at 44.0054, -121.6427 (USGS GNIS / Wikipedia). Dutchman Flat 6,279 ft at 44.0104, -121.6711 (USGS GNIS via TopoQuest). Forecast point: east bowl, halfway between the sno-park and the summit (approximate). SNOTEL: Three Creeks Meadow (above).",
+    "tamrim": "Tam McArthur Rim above Three Creek Lake, USGS Broken Top quad. Lake about 6,550 ft, rim top about 7,700 ft; point on the rim's north-facing slopes (approximate, Bill to check). SNOTEL: Three Creeks Meadow (above), about 4 km away.",
+    "avalanche": "Central Oregon Avalanche Center (coavalanche.org) covers the Central Cascades; Northwest Avalanche Center (nwac.us) covers Mt Hood.",
+    "cams": "Amar Andalkar's mountain webcam pages (skimountaineer.com), which gather each area's public cams on one page."
+  },
+  "resorts": [
+    {
+      "id": "bachelor",
+      "name": "Mt. Bachelor",
+      "kind": "resort",
+      "canyon": "Cascade Lakes Hwy",
+      "tz": "America/Los_Angeles",
+      "point": { "lat": 43.9890, "lon": -121.6800, "ft": 7380 },
+      "base_ft": 5700,
+      "peak_ft": 9065,
+      "opening": null,
+      "site": "https://www.mtbachelor.com",
+      "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 17.5 },
+      "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
+      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Bachelor-MtnWebCams.html", "youtube": [] }
+    },
+    {
+      "id": "hoodoo",
+      "name": "Hoodoo",
+      "kind": "resort",
+      "canyon": "Santiam Pass",
+      "tz": "America/Los_Angeles",
+      "point": { "lat": 44.4095, "lon": -121.8680, "ft": 5185 },
+      "base_ft": 4668,
+      "peak_ft": 5703,
+      "opening": null,
+      "site": "https://skihoodoo.com",
+      "snotel": { "name": "Hogg Pass", "triplet": "526:OR:SNTL", "ft": 4800, "lat": 44.4167, "lon": -121.85, "km": 1.6 },
+      "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
+      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Santiam-MtnWebCams.html", "youtube": [] }
+    },
+    {
+      "id": "meadows",
+      "name": "Mt. Hood Meadows",
+      "kind": "resort",
+      "canyon": "Mt. Hood",
+      "tz": "America/Los_Angeles",
+      "point": { "lat": 45.3360, "lon": -121.6690, "ft": 5900 },
+      "base_ft": 4523,
+      "peak_ft": 7300,
+      "opening": null,
+      "site": "https://www.skihood.com",
+      "snotel": { "name": "Mt Hood Test Site", "triplet": "651:OR:SNTL", "ft": 5380, "lat": 45.3167, "lon": -121.7167, "km": 4.2 },
+      "avy": { "name": "Northwest Avalanche Center", "short": "NWAC", "url": "https://nwac.us/avalanche-forecast/#/mt-hood" },
+      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Hood-MtnWebCams.html", "youtube": [] }
+    },
+    {
+      "id": "tumalo",
+      "name": "Tumalo Mountain",
+      "kind": "backcountry",
+      "canyon": "Dutchman Flat",
+      "tz": "America/Los_Angeles",
+      "point": { "lat": 44.0080, "lon": -121.6360, "ft": 7030 },
+      "base_ft": 6279,
+      "peak_ft": 7779,
+      "opening": null,
+      "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 15.1 },
+      "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
+      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Bachelor-MtnWebCams.html", "youtube": [] }
+    },
+    {
+      "id": "tamrim",
+      "name": "Tam McArthur Rim",
+      "kind": "backcountry",
+      "canyon": "Three Creek Lake",
+      "tz": "America/Los_Angeles",
+      "point": { "lat": 44.1050, "lon": -121.6450, "ft": 7100 },
+      "base_ft": 6550,
+      "peak_ft": 7700,
+      "opening": null,
+      "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 4.4 },
+      "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
+      "cams": { "page": "https://www.skimountaineer.com/MtnWebCams/Bachelor-MtnWebCams.html", "youtube": [] }
+    }
+  ]
+}
