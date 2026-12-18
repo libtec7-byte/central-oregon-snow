@@ -246,7 +246,7 @@ async function fetchAll(force, resortId = 'bachelor', onSaved) {
   const settled = await Promise.allSettled(Object.values(forecastJobs));
   const out = { at: Date.now(), data: {}, errors: {} };
   settled.forEach((s, i) => s.status === 'fulfilled' ? (out.data[names[i]] = s.value) : (out.errors[names[i]] = String(s.reason?.message || s.reason)));
-  if (out.data.afd) out.data.afd = { productText: out.data.afd.productText, issuanceTime: out.data.afd.issuanceTime };
+  if (out.data.afd) out.data.afd = { productText: out.data.afd.productText, issuanceTime: out.data.afd.issuanceTime, issuingOffice: out.data.afd.issuingOffice };
   if (out.data.nws) {
     const p = out.data.nws.properties;
     out.data.nws = { snowLevel: p.snowLevel, snowfallAmount: p.snowfallAmount, probabilityOfPrecipitation: p.probabilityOfPrecipitation, updateTime: p.updateTime };
