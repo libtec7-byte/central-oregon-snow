@@ -512,7 +512,10 @@ function build({ data, errors }) {
 // where the calibration was measured (calibrate.py): at the SNOTEL when that's over 3 km from the
 // forecast point (Bachelor, Tumalo, Tam Rim), else at the point, so it lines up with the SNOTEL's
 // measured days. Days are local standard time, like SNOTEL's and the calibration's.
-const HINDCAST_VARS = ['precipitation', 'temperature_2m', 'temperature_700hPa', 'wind_direction_700hPa', 'wind_speed_700hPa'];
+// Previous Runs has no pressure-level variables, so the storm direction comes from archived short-range
+// GFS like the calibration's, and Kuchera goes on the surface temperature (the warmer of the two it
+// takes, nearly always)
+const HINDCAST_VARS = ['precipitation', 'temperature_2m'];
 async function getHindcast(r, calib, days = 16) {
   const far = (r.snotel?.km || 0) > 3;
   const at = far ? { lat: r.snotel.lat, lon: r.snotel.lon, elevM: Math.round(r.snotel.ft * 0.3048) } : r.point;
@@ -524,21 +527,22 @@ async function getHindcast(r, calib, days = 16) {
   }, at);
   const res = await getJSON('https://previous-runs-api.open-meteo.com/v1/forecast?' + q, 15000)
     .catch(e => viaSite('previous', q).catch(() => { throw e; }));
+  const flowQ = new URLSearchParams({ latitude: at.lat, longitude: at.lon, hourly: 'wind_direction_700hPa,wind_speed_700hPa', models: 'gfs_global',
+    timezone: 'GMT', start_date: res.hourly.time[0].slice(0, 10), end_date: res.hourly.time.at(-1).slice(0, 10) });
+  const fl = await getJSON('https://historical-forecast-api.open-meteo.com/v1/forecast?' + flowQ, 10000).then(d => d.hourly).catch(() => null);
   const h = res.hourly, table = calib?.snow_ratio || null, weights = weightsAt(calib, 1);
   const tz = r.tz || TZ;
   // GMT hour -> local key (for the temperature table) and local standard-time date (for the day)
   const localOf = t => localKey(new Date(t + 'Z'), tz);
   const stdDate = t => { const d = new Date(Date.parse(t + 'Z') - 8 * 3600e3); return d.toISOString().slice(0, 10); };
   const v = (name, m, i) => h[`${name}_previous_day1_${m}`]?.[i] ?? null;
-  // Storm direction per day, as in build()
+  // Storm direction per standard-time day, as in calibrate.py
   const flowAcc = {};
-  h.time.forEach((t, i) => {
-    for (const m of MODELS) {
-      const wd = v('wind_direction_700hPa', m.id, i), ws = v('wind_speed_700hPa', m.id, i);
-      if (wd == null || ws == null) continue;
-      const a = flowAcc[stdDate(t)] ||= [0, 0];
-      a[0] += ws * Math.sin(wd * Math.PI / 180); a[1] += ws * Math.cos(wd * Math.PI / 180);
-    }
+  fl?.time.forEach((t, i) => {
+    const wd = fl.wind_direction_700hPa[i], ws = fl.wind_speed_700hPa[i];
+    if (wd == null || ws == null) return;
+    const a = flowAcc[stdDate(t)] ||= [0, 0];
+    a[0] += ws * Math.sin(wd * Math.PI / 180); a[1] += ws * Math.cos(wd * Math.PI / 180);
   });
   const out = {};
   const nowMs = Date.now();
@@ -550,7 +554,7 @@ async function getHindcast(r, calib, days = 16) {
     for (const m of MODELS) {
       const w = v('precipitation', m.id, i), tr = v('temperature_2m', m.id, i);
       if (w == null || tr == null) continue;
-      const x = SNOW.hour({ water: w, tempF: tr + tempBiasAt(calib, null, m.id, 1, lk, w >= 0.01), temp700F: v('temperature_700hPa', m.id, i) },
+      const x = SNOW.hour({ water: w, tempF: tr + tempBiasAt(calib, null, m.id, 1, lk, w >= 0.01) },
         factorAt(calib, m.id, 1) * directionAt(calib, m.id, sector), table);
       if (x) { snow[m.id] = x.snow; water[m.id] = x.water; }
     }
