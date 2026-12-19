@@ -469,11 +469,13 @@ function build({ data, errors }) {
     });
   }
 
-  // 12-hour periods, starting with the one we're in
+  // 12-hour periods
   const periods = [];
-  const firstPer = periodOf(nowKey);
+  // From today's day period even once it's over, so the Today column's total has both its bars
   const perKeys = [...new Set(hours.map(h => periodOf(h.t)))];
-  for (const pk of perKeys.slice(perKeys.indexOf(firstPer), perKeys.indexOf(firstPer) + DAYS * 2)) {
+  const nowAt = perKeys.indexOf(periodOf(nowKey)), dayAt = perKeys.indexOf(`${today}D`);
+  const first = dayAt >= 0 && dayAt < nowAt ? dayAt : nowAt;
+  for (const pk of perKeys.slice(first, first + DAYS * 2)) {
     const hs = hours.filter(h => periodOf(h.t) === pk);
     if (hs.length < 6) continue;
     const vals = f => hs.map(f).filter(v => v != null);
