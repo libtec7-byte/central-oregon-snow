@@ -113,13 +113,16 @@ const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dow = d => DOW[new Date(d + 'T12:00:00Z').getUTCDay()];
 const dom = d => +d.slice(8, 10);
 const hourLabel = h => h === 0 ? '12a' : h < 12 ? `${h}a` : h === 12 ? '12p' : `${h - 12}p`;
-// OpenSnow's convention: a day's snow is the night before plus the day itself (6 pm to 6 pm)
-const skiDay = k => hourOf(k) >= 18 ? addDays(dateOf(k), 1) : dateOf(k);
-// 12-hour periods: day 6 am–6 pm, night 6 pm–6 am (named for the evening it starts)
+// A day's snow is the day itself and the night after it, 5 am to 5 am (Bill's call, Dec 2026: the
+// forked app's OpenSnow-style night-before-then-day read backwards). The night runs on to the next
+// morning so an overnight storm isn't cut in two at midnight.
+const DAY_START_H = 5, NIGHT_START_H = 17;
+const skiDay = k => hourOf(k) < DAY_START_H ? addDays(dateOf(k), -1) : dateOf(k);
+// 12-hour periods: day 5 am–5 pm, night 5 pm–5 am (named for the evening it starts)
 function periodOf(k) {
   const h = hourOf(k), d = dateOf(k);
-  if (h >= 6 && h < 18) return `${d}D`;
-  return `${h >= 18 ? d : addDays(d, -1)}N`;
+  if (h >= DAY_START_H && h < NIGHT_START_H) return `${d}D`;
+  return `${h >= NIGHT_START_H ? d : addDays(d, -1)}N`;
 }
 
 // NWS grid values cover ranges like "2026-10-20T22:00:00+00:00/PT2H"; spread them onto local hours.
@@ -227,7 +230,7 @@ async function fetchAll(force, resortId = 'bachelor', onSaved) {
     // Temperature and wind corrections re-learned nightly by the scorecard worker, for Alta only
     // (absent when running locally), and Alta's report with the mid-mountain plot's hourly readings
     ...(r.id === 'alta' ? { corrections: getJSON('api/corrections'), report: getJSON('api/report') } : {}),
-    // From yesterday, so today's ski day has its evening before (6 pm to midnight) too
+    // From yesterday, so the 12-hour period under way after midnight (last night) has its evening too
     det: getForecast(omQuery({ hourly: HOURLY_VARS.join(','), models: MODELS.map(m => m.id).join(','), past_days: 1 }, pt)),
     ens: getEnsemble(omQuery({ hourly: 'precipitation,temperature_2m', models: ENSEMBLES.map(e => e.id).join(','), past_days: 1 }, pt)),
     nws: nwsGrid(r).then(g => getJSON(`https://api.weather.gov/gridpoints/${g}`)),

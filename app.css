@@ -206,8 +206,8 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .st-scroll.has-past.at-end:not(.at-start) { --fr: 0px; }
 
 /* ---------- next 15 days (snowbars.js), on each resort's page and the resorts list ----------
-   a glowing card; a column per ski day (6 pm to 6 pm) with its total on top of a night (moon) bar and
-   a day (sun) bar */
+   a glowing card; a column per ski day (5 am to 5 am) with its total on top of a day (sun) bar and
+   a night (moon) bar for the night after it */
 .card.nx, .rcard.nx { --sc: var(--c-snow); position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--sc) 50%, transparent);
   background: radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--sc) 24%, transparent), transparent 60%), linear-gradient(165deg, color-mix(in srgb, var(--sc) 11%, var(--surface-2)), var(--surface-2)); box-shadow: var(--shadow), 0 0 40px -12px color-mix(in srgb, var(--sc) 55%, transparent); }
 

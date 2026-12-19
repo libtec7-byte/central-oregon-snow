@@ -47,8 +47,8 @@ function pastDays(raw, b) {
   return days.some(d => d.snow != null) ? days : [];
 }
 
-// Next 15 days on a resort's page and the resorts list: every ski day (6 pm to 6 pm) as a column you
-// swipe sideways, its total on top of the night before (moon) and the day (sun) as bars, all on one
+// Next 15 days on a resort's page and the resorts list: every ski day (5 am to 5 am) as a column you
+// swipe sideways, its total on top of the day (sun) and the night after it (moon) as bars, all on one
 // scale. A day the 12-hour periods don't reach (past ~7 days) gets one bar. What fell before today
 // (pastDays) sits off screen to the left, one muted bar a day; it shares the forecast's scale unless
 // it had more, so the forecast's bars never shrink for it. Call fitStrips() after it's on the page:
@@ -58,7 +58,7 @@ function next15(b, past = [], { stacked = false } = {}) {
   // The day under each column: 'Wed 9' on the forecast page; 'Wed' over '12/9' on the resort cards (stacked)
   const day = d => stacked ? `${d.date === b.today ? 'Today' : dow(d.date)}<span>${+d.date.slice(5, 7)}/${dom(d.date)}</span>`
     : d.date === b.today ? 'Today' : `${dow(d.date)} <span>${dom(d.date)}</span>`;
-  const per = d => [b.periods.find(p => !p.isDay && p.date === addDays(d.date, -1)), b.periods.find(p => p.isDay && p.date === d.date)];
+  const per = d => [b.periods.find(p => p.isDay && p.date === d.date), b.periods.find(p => !p.isDay && p.date === d.date)];
   const max = Math.max(2, ...b.days.flatMap(d => { const ps = per(d); return ps[0] || ps[1] ? ps.map(p => p?.snow || 0) : [d.snow || 0]; }));
   const val = v => v >= 0.5 ? `${Math.round(v)}"` : v > 0.05 ? 'T' : '0';
   const bar = (p, icon, scale = max) => {
@@ -76,9 +76,9 @@ function next15(b, past = [], { stacked = false } = {}) {
     </div>`;
   }).join('');
   return `<div class="st-scroll nx-scroll${past.length ? ' has-past' : ''}"><div class="tl nx-days">${fell}${b.days.map((d, i) => {
-    const [n, dy] = per(d), v = d.snow ?? 0, tot = d.snow == null ? '–' : val(v);
+    const [dy, n] = per(d), v = d.snow ?? 0, tot = d.snow == null ? '–' : val(v);
     return `<div class="tl-col${i === 5 || i === 10 ? ' wk' : ''}${i === 0 && past.length ? ' now' : ''}${v < 0.5 ? ' dry' : ''}${v >= POWDER_IN - 0.5 ? ' pow' : ''}" role="group" aria-label="${dow(d.date)} ${dom(d.date)}: ${tot}">
-      <div class="tl-plot"><b class="tl-tot${v >= POWDER_IN - 0.5 ? ' c-pow' : ''}">${tot}</b><div class="tl-bars">${n || dy ? bar(n, 'moon') + bar(dy, 'sun') : bar(d, '')}</div></div>
+      <div class="tl-plot"><b class="tl-tot${v >= POWDER_IN - 0.5 ? ' c-pow' : ''}">${tot}</b><div class="tl-bars">${n || dy ? bar(dy, 'sun') + bar(n, 'moon') : bar(d, '')}</div></div>
       <div class="tl-day">${day(d)}</div>
     </div>`;
   }).join('')}</div></div>`;
