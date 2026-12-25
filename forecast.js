@@ -213,6 +213,7 @@ function loadHindcast(calib) {
 }
 function renderObserved(data) {
   obsData = data;
+  if (R.report) return renderReport(data);
   const el = $('observed');
   const d = data.snotel?.[0]?.data;
   if (!d) { el.innerHTML = '<p class="muted">SNOTEL data unavailable right now.</p>'; return; }
@@ -259,6 +260,40 @@ function renderObserved(data) {
       <div class="area"><i style="height:${Math.max(2, 100 * x.gain / max)}%">${x.gain ? `<span class="bv">${x.gain}</span>` : ''}</i>${f && f.snow >= 0.5 ? `<s class="fc-mark" style="bottom:${100 * f.snow / max}%"></s>` : ''}</div><span class="bd">${dow(x.date)[0]}<br>${dom(x.date)}</span></div>`; }).join('')}</div>
     ${hind ? `<div class="obs-key"><span><i class="k-fell"></i>Fell</span><span><i class="k-fc"></i>Forecast the day before</span></div>` : ''}
     ${cmp}
+  `;
+}
+
+// What fell from a place's own snow report (Mt. Bachelor): its daily 24 h new snow, each under the
+// day it fell, next to the blend's day-before forecast for the same 7 am-7 am days at the forecast point
+function renderReport(data) {
+  const el = $('observed'), rep = data.report;
+  const hist = (rep?.history || []).filter(h => h.date < localKey(new Date(), R.tz).slice(0, 10));
+  if (!hist.length) { el.innerHTML = `<p class="muted">${esc(R.report.name)} unavailable right now.</p>`; return; }
+  const byDate = Object.fromEntries(hist.map(h => [h.date, h]));
+  const end = hist.at(-1).date;
+  const last = Array.from({ length: 15 }, (_, i) => { const date = addDays(end, i - 14); return { date, snow: byDate[date]?.snow ?? null }; });
+  const fc = dt => hind?.where === 'report' ? hind.days?.[dt] || null : null;
+  const fcIn = v => v < 0.5 ? '0' : Math.round(v);
+  const max = Math.max(4, ...last.map(x => Math.max(x.snow || 0, fc(x.date)?.snow || 0)));
+  const sum = a => a.reduce((s, x) => s + (x.snow || 0), 0);
+  const L = rep.latest || {}, newest = hist.at(-1);
+  const both = last.filter(x => x.snow != null && fc(x.date));
+  const cmp = both.length >= 3 ? `<div class="obs-cmp"><span>Last ${both.length} days</span>
+      <div><b>${Math.round(sum(both))}"</b><small>fell</small></div><div><b>${Math.round(both.reduce((a, x) => a + fc(x.date).snow, 0))}"</b><small>forecast the day before</small></div>
+      <p class="muted">Fell: ${esc(R.report.name)}, 24 hours to 7 am. Forecast: this page's ${ft(R.point.ft)} ft spot, worked out the same way as today's, for the same 7 am to 7 am days.</p></div>` : '';
+  el.innerHTML = `
+    <div class="obs-tiles">
+      <div class="tile"><b>${newest.base ?? L.base ?? '–'}"</b><span>Base depth</span></div>
+      <div class="tile"><b>${newest.snow}"</b><span>24 h to ${dow(newest.reported)} 7 am</span></div>
+      <div class="tile"><b>${L['7_day'] ?? '–'}"</b><span>7 days</span></div>
+      <div class="tile"><b>${L.total ?? '–'}"</b><span>Season</span></div>
+    </div>
+    <div class="obs-groups">${['Last 5 days', '6–10 days ago', '11–15 days ago'].map((lbl, i) => `<div><span>${lbl}</span><b>${sum(last.slice(10 - 5 * i, 15 - 5 * i))}"</b></div>`).join('')}</div>
+    <div class="bars obs">${last.map(x => { const f = fc(x.date); return `<div class="bar" data-tip="${esc(`${dow(x.date)} ${dom(x.date)}: ${x.snow == null ? 'no report' : x.snow + '" new snow'}${f ? ` · forecast the day before ${fcIn(f.snow)}"` : ''}`)}">
+      <div class="area"><i style="height:${Math.max(2, 100 * (x.snow || 0) / max)}%">${x.snow ? `<span class="bv">${x.snow}</span>` : ''}</i>${f && f.snow >= 0.5 ? `<s class="fc-mark" style="bottom:${100 * f.snow / max}%"></s>` : ''}</div><span class="bd">${dow(x.date)[0]}<br>${dom(x.date)}</span></div>`; }).join('')}</div>
+    ${hind?.where === 'report' ? `<div class="obs-key"><span><i class="k-fell"></i>Fell</span><span><i class="k-fc"></i>Forecast the day before</span></div>` : ''}
+    ${cmp}
+    <p class="muted obs-src">From the <a href="${esc(R.report.url)}" target="_blank" rel="noopener">${esc(R.report.name)}</a>, under the day the snow fell.</p>
   `;
 }
 

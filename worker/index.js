@@ -13,6 +13,7 @@ export default {
     if (url.pathname === '/sw.js') return stampedServiceWorker(request, env);
     const om = url.pathname.match(/^\/api\/om\/(forecast|ensemble|previous)$/);
     if (om) return openMeteo(request, url, om[1]);
+    if (url.pathname === '/api/report') return snowReport(url);
     if (url.pathname.startsWith('/api/')) return new Response(JSON.stringify({ error: 'not available here' }), { status: 404, headers: { 'content-type': 'application/json' } });
     return env.ASSETS.fetch(request);
   },
@@ -50,6 +51,40 @@ async function openMeteo(request, url, kind) {
   catch (e) { return new Response(`Open-Meteo didn't answer: ${e.message || e}`, { status: 504, headers: { 'cache-control': 'no-store' } }); }
   if (!r.ok) return new Response(`${r.status} from Open-Meteo`, { status: 502, headers: { 'cache-control': 'no-store' } });
   const res = new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${OM_MAX_AGE}` } });
+  await cache.put(key, res.clone());
+  return res;
+}
+
+// A place's own daily snow report (Mt. Bachelor's), for What fell and the main page's past days. Its
+// API is the one mtbachelor.com's mountain report page reads; it doesn't allow other sites to read it
+// from a browser, so it comes through here, kept 30 minutes. One 7 am report a day at the "Primary"
+// location: amount is the 24 hours to 7 am, so each is filed under the day before (the day the snow
+// fell, the main page's 5 am-5 am days near enough).
+const REPORTS = { bachelor: 'https://api.mtbachelor.com/api/v1/dor/drupal/snow-reports?limit=120' };
+async function snowReport(url) {
+  const id = url.searchParams.get('r'), src = REPORTS[id];
+  const json = (o, status = 200, age = 1800) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });
+  if (!src) return json({ error: 'no report for this place' }, 404);
+  const cache = caches.default, key = new Request(`https://report.cache/${id}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let rows;
+  try {
+    const r = await fetch(src, { headers: UA, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`${r.status}`);
+    rows = await r.json();
+  } catch (e) { return json({ error: `report didn't answer: ${e.message || e}` }, 502, 0); }
+  const day = s => { const t = new Date(s.slice(0, 10) + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+  const seen = new Set(), history = [];
+  for (const x of rows.filter(x => x.location?.name === 'Primary').sort((a, b) => b.date.localeCompare(a.date))) {
+    const reported = x.date.slice(0, 10);
+    if (seen.has(reported) || x.amount == null) continue;   // the first (latest) report of a morning
+    seen.add(reported);
+    history.push({ date: day(x.date), reported, snow: +x.amount, overnight: x.overnight_amount == null ? null : +x.overnight_amount, base: x.base_depth == null ? null : +x.base_depth });
+  }
+  history.reverse();
+  const top = rows.find(x => x.location?.name === 'Primary');
+  const res = json({ name: 'Mt. Bachelor snow report', history, latest: top ? { reported: top.date, base: top.base_depth, ...top.computed } : null });
   await cache.put(key, res.clone());
   return res;
 }

@@ -230,6 +230,8 @@ async function fetchAll(force, resortId = 'bachelor', onSaved) {
     // Temperature and wind corrections re-learned nightly by the scorecard worker, for Alta only
     // (absent when running locally), and Alta's report with the mid-mountain plot's hourly readings
     ...(r.id === 'alta' ? { corrections: getJSON('api/corrections'), report: getJSON('api/report') } : {}),
+    // A place's own daily snow report through the worker (Mt. Bachelor's; its API doesn't allow other sites)
+    ...(r.report ? { report: getJSON(`api/report?r=${r.id}`, 8000) } : {}),
     // From yesterday, so the 12-hour period under way after midnight (last night) has its evening too
     det: getForecast(omQuery({ hourly: HOURLY_VARS.join(','), models: MODELS.map(m => m.id).join(','), past_days: 1 }, pt)),
     ens: getEnsemble(omQuery({ hourly: 'precipitation,temperature_2m', models: ENSEMBLES.map(e => e.id).join(','), past_days: 1 }, pt)),
@@ -521,10 +523,13 @@ function build({ data, errors }) {
 // GFS like the calibration's, and Kuchera goes on the surface temperature (the warmer of the two it
 // takes, nearly always)
 const HINDCAST_VARS = ['precipitation', 'temperature_2m'];
+// A place with its own snow report (r.report: Mt. Bachelor) is checked against that instead: at the
+// forecast point, the spot the page forecasts, in the report's 7 am to 7 am days, each named for the
+// day the snow fell (the morning before the report).
 async function getHindcast(r, calib, days = 16) {
-  const far = (r.snotel?.km || 0) > 3;
+  const own = !!r.report, far = !own && (r.snotel?.km || 0) > 3;
   const at = far ? { lat: r.snotel.lat, lon: r.snotel.lon, elevM: Math.round(r.snotel.ft * 0.3048) } : r.point;
-  const key = `${r.id}-hindcast-1`;
+  const key = `${r.id}-hindcast-2`;
   try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3 * 3600e3) return c; } catch { /* fetch fresh */ }
   const q = omQuery({
     hourly: HINDCAST_VARS.map(v => `${v}_previous_day1`).join(','), models: MODELS.map(m => m.id).join(','),
@@ -553,8 +558,9 @@ async function getHindcast(r, calib, days = 16) {
   const nowMs = Date.now();
   h.time.forEach((t, i) => {
     if (Date.parse(t + 'Z') > nowMs) return;
-    const day = stdDate(t), lk = localOf(t);
-    const f = flowAcc[day], sector = f ? flowSector((Math.atan2(f[0], f[1]) * 180 / Math.PI + 360) % 360) : null;
+    // Open-Meteo's hour t is the hour up to t, so a 7 am-7 am day ends with the 7:00 hour
+    const day = own ? dateOf(localKey(new Date(Date.parse(t + 'Z') - 8 * 3600e3), tz)) : stdDate(t), lk = localOf(t);
+    const f = flowAcc[stdDate(t)], sector = f ? flowSector((Math.atan2(f[0], f[1]) * 180 / Math.PI + 360) % 360) : null;
     const snow = {}, water = {};
     for (const m of MODELS) {
       const w = v('precipitation', m.id, i), tr = v('temperature_2m', m.id, i);
@@ -570,7 +576,7 @@ async function getHindcast(r, calib, days = 16) {
   });
   // Only whole days (24 hours) count
   const daysOut = Object.fromEntries(Object.entries(out).filter(([, d]) => d.hours >= 24).map(([k, d]) => [k, { snow: d.snow, water: d.water }]));
-  const result = { at: Date.now(), where: far ? r.snotel.name : 'forecast point', days: daysOut };
+  const result = { at: Date.now(), where: own ? 'report' : far ? r.snotel.name : 'forecast point', days: daysOut };
   try { localStorage.setItem(key, JSON.stringify(result)); } catch { /* quota or private mode */ }
   return result;
 }
