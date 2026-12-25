@@ -523,13 +523,14 @@ function build({ data, errors }) {
 // GFS like the calibration's, and Kuchera goes on the surface temperature (the warmer of the two it
 // takes, nearly always)
 const HINDCAST_VARS = ['precipitation', 'temperature_2m'];
-// A place with its own snow report (r.report: Mt. Bachelor) is checked against that instead: at the
-// forecast point, the spot the page forecasts, in the report's 7 am to 7 am days, each named for the
+// A place with its own snow report (r.report: Mt. Bachelor's, also used for Tumalo) is checked against
+// that instead: where the report measures (r.report.at: West Village, 5,700 ft), in its 7 am to 7 am days, each named for the
 // day the snow fell (the morning before the report).
 async function getHindcast(r, calib, days = 16) {
   const own = !!r.report, far = !own && (r.snotel?.km || 0) > 3;
-  const at = far ? { lat: r.snotel.lat, lon: r.snotel.lon, elevM: Math.round(r.snotel.ft * 0.3048) } : r.point;
-  const key = `${r.id}-hindcast-2`;
+  const spot = own && r.report.at ? r.report.at : far ? r.snotel : null;
+  const at = spot ? { lat: spot.lat, lon: spot.lon, elevM: Math.round(spot.ft * 0.3048) } : r.point;
+  const key = `${r.id}-hindcast-3`;
   try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3 * 3600e3) return c; } catch { /* fetch fresh */ }
   const q = omQuery({
     hourly: HINDCAST_VARS.map(v => `${v}_previous_day1`).join(','), models: MODELS.map(m => m.id).join(','),

@@ -40,9 +40,9 @@ const OM_UP = {
 const OM_MAX_AGE = 900;
 async function openMeteo(request, url, kind) {
   const lat = +url.searchParams.get('latitude'), lon = +url.searchParams.get('longitude');
-  // Each place's forecast point, and its SNOTEL (the Report tab's day-before forecast is worked out there)
+  // Each place's forecast point, its SNOTEL and its report's spot (the Report tab's day-before forecast is worked out there)
   const near = p => p && Math.abs(p.lat - lat) < 0.001 && Math.abs(p.lon - lon) < 0.001;
-  if (!resortsCfg.resorts.some(r => near(r.point) || near(r.snotel))) return new Response('Not found', { status: 404 });
+  if (!resortsCfg.resorts.some(r => near(r.point) || near(r.snotel) || near(r.report?.at))) return new Response('Not found', { status: 404 });
   const cache = caches.default, key = new Request(url.toString());
   const hit = await cache.match(key);
   if (hit) return hit;
@@ -60,7 +60,8 @@ async function openMeteo(request, url, kind) {
 // from a browser, so it comes through here, kept 30 minutes. One 7 am report a day at the "Primary"
 // location: amount is the 24 hours to 7 am, so each is filed under the day before (the day the snow
 // fell, the main page's 5 am-5 am days near enough).
-const REPORTS = { bachelor: 'https://api.mtbachelor.com/api/v1/dor/drupal/snow-reports?limit=120' };
+const BACHELOR = 'https://api.mtbachelor.com/api/v1/dor/drupal/snow-reports?limit=120';
+const REPORTS = { bachelor: BACHELOR, tumalo: BACHELOR };   // Tumalo is across the highway from Bachelor
 async function snowReport(url) {
   const id = url.searchParams.get('r'), src = REPORTS[id];
   const json = (o, status = 200, age = 1800) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });

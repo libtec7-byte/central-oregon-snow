@@ -280,7 +280,7 @@ function renderReport(data) {
   const both = last.filter(x => x.snow != null && fc(x.date));
   const cmp = both.length >= 3 ? `<div class="obs-cmp"><span>Last ${both.length} days</span>
       <div><b>${Math.round(sum(both))}"</b><small>fell</small></div><div><b>${Math.round(both.reduce((a, x) => a + fc(x.date).snow, 0))}"</b><small>forecast the day before</small></div>
-      <p class="muted">Fell: ${esc(R.report.name)}, 24 hours to 7 am. Forecast: this page's ${ft(R.point.ft)} ft spot, worked out the same way as today's, for the same 7 am to 7 am days.</p></div>` : '';
+      <p class="muted">Fell: ${esc(R.report.name)}, 24 hours to 7 am. Forecast: for ${R.report.at ? `${esc(R.report.where)}, ${ft(R.report.at.ft)} ft, where the report measures` : `this page's ${ft(R.point.ft)} ft spot`}, worked out the same way as today's, for the same 7 am to 7 am days. The forecast at the top of the page is for ${ft(R.point.ft)} ft.</p></div>` : '';
   el.innerHTML = `
     <div class="obs-tiles">
       <div class="tile"><b>${newest.base ?? L.base ?? '–'}"</b><span>Base depth</span></div>
