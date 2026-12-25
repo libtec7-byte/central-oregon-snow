@@ -7,7 +7,7 @@
 // this tour's map") at home still draws with no signal on the skin track. The app's own terrain-class
 // tiles (/tiles/) go in a third, kept across deploys too (in the shell cache a deploy wiped them):
 // bump TERRAIN when tools/terrain_wasatch.py rebuilds them, so phones drop the old ones.
-const CACHE = 'orsnow-shell-v3';
+const CACHE = 'orsnow-shell-v4';
 const TILES = 'orsnow-tiles-v1';
 const TERRAIN = 'orsnow-terrain-v1';
 const TILE_MAX = 12000;          // entries kept; the oldest go first past this

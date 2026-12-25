@@ -130,6 +130,7 @@ th small, td small { display: block; font-size: 10px; color: var(--muted); font-
 
 /* observed */
 .obs-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+.obs-tiles.town { grid-template-columns: repeat(3, 1fr); }
 .tile { background: var(--surface-3); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
 .tile b { display: block; font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
 .tile span { color: var(--muted); font-size: var(--fs-xs); }
@@ -249,7 +250,7 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 #social:empty { display: none; }
 
 @media (max-width: 720px) {
-  .obs-tiles { grid-template-columns: repeat(2, 1fr); }
+  .obs-tiles:not(.town) { grid-template-columns: repeat(2, 1fr); }
   .mtable.score th, .mtable.score td { padding: 5px 5px; font-size: 12px; }
   .mtable.score th small { display: block; margin-left: 0; }
 }

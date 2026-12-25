@@ -1,4 +1,4 @@
-// Snow forecast page (forecast.html?r=bachelor|hoodoo|meadows|tumalo|tamrim): renders the summary,
+// Snow forecast page (forecast.html?r=bachelor|hoodoo|meadows|tumalo|tamrim|bend): renders the summary,
 // day/night, cams, hourly, model and observed views. Data and maths come from forecast-data.js.
 
 // ---------- shared bits ----------
@@ -213,6 +213,7 @@ function loadHindcast(calib) {
 }
 function renderObserved(data) {
   obsData = data;
+  if (R.kind === 'town') return renderTownReport(data);
   if (R.report) return renderReport(data);
   const el = $('observed');
   const d = data.snotel?.[0]?.data;
@@ -294,6 +295,34 @@ function renderReport(data) {
     ${hind?.where === 'report' ? `<div class="obs-key"><span><i class="k-fell"></i>Fell</span><span><i class="k-fc"></i>Forecast the day before</span></div>` : ''}
     ${cmp}
     <p class="muted obs-src">From the <a href="${esc(R.report.url)}" target="_blank" rel="noopener">${esc(R.report.name)}</a>, under the day the snow fell.</p>
+  `;
+}
+
+// What fell in a town (Bend): volunteers' 24 h new snow, to a tenth of an inch since town snow is
+// small, next to the day-before forecast for the same spot. Starts at the first day there's a report for
+function renderTownReport(data) {
+  const el = $('observed'), hist = (data.report?.history || []).filter(h => h.date < localKey(new Date(), R.tz).slice(0, 10));
+  if (!hist.length) { el.innerHTML = `<p class="muted">${esc(R.report.name)} unavailable right now.</p>`; return; }
+  const byDate = Object.fromEntries(hist.map(h => [h.date, h])), newest = hist.at(-1);
+  const last = Array.from({ length: 15 }, (_, i) => { const date = addDays(newest.date, i - 14); return { date, snow: byDate[date]?.snow ?? null }; }).filter(x => x.date >= hist[0].date);
+  const fc = dt => hind?.where === 'report' ? hind.days?.[dt] || null : null;
+  const t1 = v => v < 0.05 ? '0' : String(Math.round(v * 10) / 10);
+  const sum = a => t1(a.reduce((s, x) => s + (x.snow || 0), 0));
+  const max = Math.max(2, ...last.map(x => Math.max(x.snow || 0, fc(x.date)?.snow || 0)));
+  const both = last.filter(x => x.snow != null && fc(x.date));
+  el.innerHTML = `
+    <div class="obs-tiles town">
+      <div class="tile"><b>${t1(newest.snow)}"</b><span>24 h to ${dow(newest.reported)} 7 am</span></div>
+      <div class="tile"><b>${sum(last.filter(x => x.date > addDays(newest.date, -7)))}"</b><span>7 days</span></div>
+      <div class="tile"><b>${newest.base == null ? '–' : t1(newest.base) + '"'}</b><span>On the ground</span></div>
+    </div>
+    <div class="bars obs" style="grid-template-columns:repeat(${last.length},1fr)">${last.map(x => { const f = fc(x.date); return `<div class="bar" data-tip="${esc(`${dow(x.date)} ${dom(x.date)}: ${x.snow == null ? 'no report' : t1(x.snow) + '" new snow'}${f ? ` · forecast the day before ${t1(f.snow)}"` : ''}`)}">
+      <div class="area"><i style="height:${Math.max(2, 100 * (x.snow || 0) / max)}%">${x.snow ? `<span class="bv">${t1(x.snow)}</span>` : ''}</i>${f && f.snow >= 0.05 ? `<s class="fc-mark" style="bottom:${100 * f.snow / max}%"></s>` : ''}</div><span class="bd">${dow(x.date)[0]}<br>${dom(x.date)}</span></div>`; }).join('')}</div>
+    ${hind?.where === 'report' ? `<div class="obs-key"><span><i class="k-fell"></i>Fell</span><span><i class="k-fc"></i>Forecast the day before</span></div>` : ''}
+    ${both.length >= 3 ? `<div class="obs-cmp"><span>Last ${both.length} days</span>
+      <div><b>${sum(both)}"</b><small>fell</small></div><div><b>${t1(both.reduce((a, x) => a + fc(x.date).snow, 0))}"</b><small>forecast the day before</small></div>
+      <p class="muted">Fell: the middle value of the volunteers in town who measured, 24 hours to about 7 am. Forecast: for ${esc(R.report.where)}, ${ft(R.point.ft)} ft, for the same days.</p></div>` : ''}
+    <p class="muted obs-src">From <a href="${esc(R.report.url)}" target="_blank" rel="noopener">${esc(R.report.name)}</a> passed on by the NWS, under the day the snow fell.</p>
   `;
 }
 
@@ -595,7 +624,7 @@ async function load(force) {
       const errs = Object.entries(res.errors);
       const when = new Date(res.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
       const down = errs.filter(([k]) => !OPTIONAL.includes(k));
-      $('status').innerHTML = [`${ft(R.point.ft)} ft`, res.saved ? `saved ${when} · updating…` : `updated ${when}`, ...(!res.data.calib ? ['<span title="No calibration file yet: run tools/calibrate.py">raw models</span>'] : []), ...(down.length ? [`<span class="warn">${down.length} source${down.length > 1 ? 's' : ''} down</span>`] : [])]
+      $('status').innerHTML = [`${ft(R.point.ft)} ft`, res.saved ? `saved ${when} · updating…` : `updated ${when}`, ...(!res.data.calib ? [`<span title="${R.snotel ? 'No calibration file yet: run tools/calibrate.py' : 'No correction measured for this place'}">raw models</span>`] : []), ...(down.length ? [`<span class="warn">${down.length} source${down.length > 1 ? 's' : ''} down</span>`] : [])]
         .map(t => `<span class="part">${t}</span>`).join('');
       if (!res.saved && !hind) loadHindcast(res.data.calib);
       if (!res.saved) $('alerts').insertAdjacentHTML('beforeend', down.length ? `<div class="alert"><b>Some sources didn't answer:</b> ${esc(down.map(([k]) => k).join(', '))}. The rest of the blend is shown.</div>` : '');

@@ -212,6 +212,16 @@ async function nwsGrid(r) {
   return r.nws;
 }
 
+// Bend's report only reaches back about a week, so the phone keeps the days it has seen, up to 30
+function keepReport(id, history) {
+  const key = `${id}-report-days`;
+  let old = [];
+  try { old = JSON.parse(localStorage.getItem(key)) || []; } catch { /* storage unavailable */ }
+  const days = Object.values(Object.fromEntries([...old, ...history].map(h => [h.date, h]))).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+  try { localStorage.setItem(key, JSON.stringify(days)); } catch { /* quota or private mode */ }
+  return days;
+}
+
 async function fetchAll(force, resortId = 'bachelor', onSaved) {
   const r = await resortById(resortId);
   // v6: the calibration gained the measured snow ratio; v7: it moved to Alta's mid-mountain plot.
@@ -226,7 +236,8 @@ async function fetchAll(force, resortId = 'bachelor', onSaved) {
   const today = localKey(new Date(), r.tz).slice(0, 10);
   const pt = r.point;
   const jobs = {
-    calib: getJSON(`data/${r.id}_calibration.json`),
+    // Measured against the place's SNOTEL, so a place without one (Bend) has none and uses the raw models
+    ...(r.snotel ? { calib: getJSON(`data/${r.id}_calibration.json`) } : {}),
     // Temperature and wind corrections re-learned nightly by the scorecard worker, for Alta only
     // (absent when running locally), and Alta's report with the mid-mountain plot's hourly readings
     ...(r.id === 'alta' ? { corrections: getJSON('api/corrections'), report: getJSON('api/report') } : {}),
@@ -239,18 +250,19 @@ async function fetchAll(force, resortId = 'bachelor', onSaved) {
     alerts: getJSON(`https://api.weather.gov/alerts/active?point=${pt.lat},${pt.lon}`),
     // Forecast discussion from the place's NWS office (whichever office the grid lookup returns)
     afd: nwsGrid(r).then(g => getJSON(`https://api.weather.gov/products/types/AFD/locations/${g.split('/')[0]}`)).then(l => getJSON(l['@graph'][0]['@id'])),
-    snotel: getJSON(`https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=${r.snotel.triplet}&elements=SNWD,WTEQ,PREC,TOBS&duration=DAILY`
-      + `&beginDate=${addDays(today, -31)}&endDate=${today}`, 8000),
+    ...(r.snotel ? { snotel: getJSON(`https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=${r.snotel.triplet}&elements=SNWD,WTEQ,PREC,TOBS&duration=DAILY`
+      + `&beginDate=${addDays(today, -31)}&endDate=${today}`, 8000) } : {}),
   };
   // SNOTEL only feeds the measured readings, so it gets as long as the forecast takes plus a moment:
   // when USDA's server hangs (Dec 2026), the page doesn't wait for it
   const { snotel, ...forecastJobs } = jobs;
-  const late = new Promise((_, no) => { snotel.catch(() => {}); Promise.allSettled(Object.values(forecastJobs)).then(() => setTimeout(() => no(new Error('signal timed out')), 1500)); });
-  forecastJobs.snotel = Promise.race([snotel, late]);
+  const late = snotel && new Promise((_, no) => { snotel.catch(() => {}); Promise.allSettled(Object.values(forecastJobs)).then(() => setTimeout(() => no(new Error('signal timed out')), 1500)); });
+  if (snotel) forecastJobs.snotel = Promise.race([snotel, late]);
   const names = Object.keys(forecastJobs);
   const settled = await Promise.allSettled(Object.values(forecastJobs));
   const out = { at: Date.now(), data: {}, errors: {} };
   settled.forEach((s, i) => s.status === 'fulfilled' ? (out.data[names[i]] = s.value) : (out.errors[names[i]] = String(s.reason?.message || s.reason)));
+  if (r.kind === 'town' && out.data.report?.history) out.data.report.history = keepReport(r.id, out.data.report.history);
   if (out.data.afd) out.data.afd = { productText: out.data.afd.productText, issuanceTime: out.data.afd.issuanceTime, issuingOffice: out.data.afd.issuingOffice };
   if (out.data.nws) {
     const p = out.data.nws.properties;

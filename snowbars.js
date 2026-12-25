@@ -105,7 +105,7 @@ addEventListener('resize', fitStrips);
 
 // A resort's logo on a white tile, over its initials so the initials show if the file is missing
 // (logos/ is git-ignored: the logos are the resorts' trademarks, so they aren't in the open repo)
-const INITIALS = { bachelor: 'MB', hoodoo: 'HD', meadows: 'HM', tumalo: 'TM', tamrim: 'TR' };
+const INITIALS = { bachelor: 'MB', hoodoo: 'HD', meadows: 'HM', tumalo: 'TM', tamrim: 'TR', bend: 'BD' };
 const AREA = {};
 const resortBadge = r => `<span class="rbadge ${AREA[r.canyon] || 'other'}" aria-hidden="true">${INITIALS[r.id] || r.name.slice(0, 2).toUpperCase()}${r.logo ? `<img src="${r.logo}" alt="" onerror="this.remove()">` : ''}</span>`;
 

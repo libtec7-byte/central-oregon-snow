@@ -64,6 +64,7 @@ const BACHELOR = 'https://api.mtbachelor.com/api/v1/dor/drupal/snow-reports?limi
 const REPORTS = { bachelor: BACHELOR, tumalo: BACHELOR };   // Tumalo is across the highway from Bachelor
 async function snowReport(url) {
   const id = url.searchParams.get('r'), src = REPORTS[id];
+  if (id === 'bend') return bendReport();
   const json = (o, status = 200, age = 1800) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });
   if (!src) return json({ error: 'no report for this place' }, 404);
   const cache = caches.default, key = new Request(`https://report.cache/${id}`);
@@ -86,6 +87,47 @@ async function snowReport(url) {
   history.reverse();
   const top = rows.find(x => x.location?.name === 'Primary');
   const res = json({ name: 'Mt. Bachelor snow report', history, latest: top ? { reported: top.date, base: top.base_depth, ...top.computed } : null });
+  await cache.put(key, res.clone());
+  return res;
+}
+
+// Bend's snow, measured in town by CoCoRaHS volunteers: 24 hours to about 7 am, filed under the day
+// before like Bachelor's. The NWS Pendleton office passes them on each morning (a first bulletin at
+// 7:30, a fuller one at 9:30) and api.weather.gov keeps about a week of them; the phone keeps the
+// older days it has seen (forecast-data.js). Volunteers come and go and one can misread, so a day is
+// the middle value of those in town: within 4 miles of Bend, at about the forecast's height.
+const LCO = 'https://api.weather.gov/products/types/LCO/locations/PDT';
+const LCO_ROW = /:\s*BEND (\d+(?:\.\d+)?) [NSEW]+\s*:\s*(\d+)\s*:\s*(\S+)\s*\/\s*(\S+)\s*\/\s*(\S+)\s*\//;
+const inches = s => s === 'T' ? 0 : s === 'MM' || !Number.isFinite(+s) ? null : +s;   // T: a trace, MM: not reported
+const middle = v => { const s = v.filter(x => x != null).sort((a, b) => a - b), k = s.length >> 1; return !s.length ? null : s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+const tenth = v => v == null ? null : Math.round(v * 10) / 10;
+export function parseBulletin(text) {
+  const rows = text.split('\n').map(l => l.match(LCO_ROW)).filter(m => m && +m[1] <= 4 && +m[2] >= 3500 && +m[2] <= 3900);
+  const snow = rows.map(m => inches(m[4]));
+  return { snow: tenth(middle(snow)), base: tenth(middle(rows.map(m => inches(m[5])))), observers: snow.filter(v => v != null).length };
+}
+async function bendReport() {
+  const json = (o, status, age) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });
+  const cache = caches.default, key = new Request('https://report.cache/bend');
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const get = async u => {
+    const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`${r.status}`);
+    return r.json();
+  };
+  let history;
+  try {
+    // The latest bulletin of each morning has everyone in the earlier one
+    const last = {};
+    for (const x of (await get(LCO))['@graph']) { const d = x.issuanceTime.slice(0, 10); if (!last[d] || x.issuanceTime > last[d].issuanceTime) last[d] = x; }
+    history = await Promise.all(Object.entries(last).map(async ([reported, x]) => {
+      const t = new Date(reported + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1);
+      return { date: t.toISOString().slice(0, 10), reported, ...parseBulletin((await get(x['@id'])).productText) };
+    }));
+  } catch (e) { return json({ error: `report didn't answer: ${e.message || e}` }, 502, 0); }
+  history = history.filter(h => h.snow != null).sort((a, b) => a.date.localeCompare(b.date));
+  const res = json({ name: 'CoCoRaHS volunteer reports', history, latest: null }, 200, 1800);
   await cache.put(key, res.clone());
   return res;
 }

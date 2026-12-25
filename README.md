@@ -1,6 +1,6 @@
 # Central Oregon Snow
 
-A personal snow forecast app for Mt. Bachelor, Hoodoo, Mt. Hood Meadows, Tumalo Mountain and Tam McArthur Rim. It's a static site with no build step, and you can add it to an iPhone Home Screen. It works offline with the last forecast it saved.
+A personal snow forecast app for Mt. Bachelor, Hoodoo, Mt. Hood Meadows, Tumalo Mountain, Tam McArthur Rim and the city of Bend. It's a static site with no build step, and you can add it to an iPhone Home Screen. It works offline with the last forecast it saved.
 
 Forked from [Wasatch BC Atlas](https://github.com/skitech007/wasatch-bc-atlas) by Matt Sanford (MIT). The forecast method is his. This fork drops the Utah-only parts: the 3D backcountry map, Alta's snow report and study-plot snow ratio, the Hidden Peak wind correction, UAC data and the nightly scorecard.
 
@@ -13,6 +13,7 @@ Forked from [Wasatch BC Atlas](https://github.com/skitech007/wasatch-bc-atlas) b
 | Mt. Hood Meadows | 5,900 ft | Mt Hood Test Site (651), 5,380 ft, ~4 km | NWAC Mt Hood |
 | Tumalo Mountain | 7,030 ft, east bowl | Three Creeks Meadow (815) | COAC |
 | Tam McArthur Rim | 7,100 ft, above Three Creek Lake | Three Creeks Meadow (815), ~4 km | COAC |
+| Bend | 3,650 ft, downtown | None near town height, so the raw models | None |
 
 The forecast points are approximate (see `sources` in `data/resorts.json`). Edit `lat`, `lon` and `ft` there to move one. The NWS grid cell is looked up from the point automatically.
 
@@ -23,7 +24,7 @@ The forecast points are approximate (see `sources` in `data/resorts.json`). Edit
 3. **Snow from water**: rain/snow split from 32°F (all snow) to 37.4°F (all rain), and the Kuchera snow ratio. There's no measured snow ratio for the Cascades yet. Alta's doesn't fit our wetter snow.
 4. **Days 5–15**: average of the 82 ECMWF and GFS ensemble runs, corrected the same way. The ensembles also give the odds of a 6"+ day and the likely range.
 5. **Snow level, alerts, forecast discussion**: NWS (api.weather.gov), for the point's grid cell and office.
-6. **What fell**: the SNOTEL's daily snow-depth change.
+6. **What fell**: the SNOTEL's daily snow-depth change. Mt. Bachelor and Tumalo use Mt. Bachelor's own snow report. Bend uses CoCoRaHS volunteers in town, from the NWS Pendleton bulletin (about a week back; the phone keeps older days it has seen).
 
 Days run 6 pm to 6 pm, OpenSnow's convention.
 
