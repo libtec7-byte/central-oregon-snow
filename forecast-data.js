@@ -536,7 +536,7 @@ function build({ data, errors }) {
 // takes, nearly always)
 const HINDCAST_VARS = ['precipitation', 'temperature_2m'];
 // A place with its own snow report (r.report: Mt. Bachelor's, also used for Tumalo) is checked against
-// that instead: where the report measures (r.report.at: West Village, 5,700 ft), in its 7 am to 7 am days, each named for the
+// that instead: where the report measures (r.report.at: West Village, about 6,300 ft), in its 7 am to 7 am days, each named for the
 // day the snow fell (the morning before the report).
 async function getHindcast(r, calib, days = 16) {
   const own = !!r.report, far = !own && (r.snotel?.km || 0) > 3;
