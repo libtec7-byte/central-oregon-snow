@@ -7,6 +7,7 @@
     "tumalo": "Summit 7,779 ft at 44.0054, -121.6427 (USGS GNIS / Wikipedia). Dutchman Flat 6,279 ft at 44.0104, -121.6711 (USGS GNIS via TopoQuest). Forecast point: east bowl, halfway between the sno-park and the summit (approximate). SNOTEL: Three Creeks Meadow (above).",
     "tamrim": "Tam McArthur Rim above Three Creek Lake, USGS Broken Top quad. Lake about 6,550 ft, rim top about 7,700 ft; point on the rim's north-facing slopes (approximate, Bill to check). SNOTEL: Three Creeks Meadow (above), about 4 km away.",
     "report": "Mt. Bachelor's own daily 7 am snow report (24 h new snow, base depth), from the API its mountain report page reads, api.mtbachelor.com/api/v1/dor/drupal/snow-reports (location Primary), history back to Oct 2024. Used for Bachelor's and Tumalo's What fell instead of the Three Creeks Meadow SNOTEL (Bill, Dec 2026); Tam Rim keeps the SNOTEL. Bachelor measures at West Village, about 6,300 ft (USGS-based elevation tiles; the snow stake cam is listed at 1,947 m), so the day-before forecast is checked there (point approximate).",
+    "meadows_report": "Mt. Hood Meadows' own snow report, Base Area at 5,366 ft, from the API its mountain report page reads, skihood.com/api/weather/report. Posted about 5 am with 24, 48 and 72 h totals and no history, so the last three days come from those and the phone keeps older ones. Used for What fell instead of the Mt Hood Test Site SNOTEL, whose depth change reads far under snowfall (Bill, Dec 2026).",
     "bend": "City of Bend, downtown (44.0582, -121.3153, about 3,650 ft; approximate). A town, so no base or summit, avalanche link or SNOTEL: the nearest SNOTEL, Three Creeks Meadow, is 28 km away and 2,000 ft higher. What fell comes from CoCoRaHS volunteers in town, who measure 24 h new snow around 7 am, via the NWS Pendleton bulletin LCOPDT on api.weather.gov (which keeps about a week). Used: those named within 4 miles of Bend at 3,500 to 3,900 ft, middle value of the day.",
     "avalanche": "Central Oregon Avalanche Center (coavalanche.org) covers the Central Cascades; Northwest Avalanche Center (nwac.us) covers Mt Hood.",
     "cams": "Each area's own webcam page: mtbachelor.com/the-mountain/webcams (pictures from api.mtbachelor.com), hoodoo.com/the-mountain/webcams (pictures from santiampsp.org, the Santiam Pass Ski Patrol), skihood.com/mountain-report/mountain-cams (live video only, so the app links to it). Century Drive road cams from ODOT TripCheck. Tam Rim has no cam of its own, so it shows Bachelor's. Checked 2026-12-18; skimountaineer.com was dropped because its HTTPS certificate is invalid."
@@ -81,6 +82,7 @@
       "peak_ft": 7300,
       "opening": null,
       "site": "https://www.skihood.com",
+      "report": { "name": "Mt. Hood Meadows snow report", "url": "https://www.skihood.com/mountain-report", "where": "the base area", "at": { "lat": 45.3318, "lon": -121.6650, "ft": 5366 }, "hour": 5, "keep": true },
       "snotel": { "name": "Mt Hood Test Site", "triplet": "651:OR:SNTL", "ft": 5380, "lat": 45.3167, "lon": -121.7167, "km": 4.2 },
       "avy": { "name": "Northwest Avalanche Center", "short": "NWAC", "url": "https://nwac.us/avalanche-forecast/#/mt-hood" },
       "cams": {
@@ -142,7 +144,7 @@
       "tz": "America/Los_Angeles",
       "point": { "lat": 44.0582, "lon": -121.3153, "ft": 3650 },
       "opening": null,
-      "report": { "name": "CoCoRaHS volunteer reports", "url": "https://dex.cocorahs.org/stations/OR-DS-61/obs-tables", "where": "downtown Bend", "at": { "lat": 44.0582, "lon": -121.3153, "ft": 3650 } },
+      "report": { "name": "CoCoRaHS volunteer reports", "url": "https://dex.cocorahs.org/stations/OR-DS-61/obs-tables", "where": "downtown Bend", "at": { "lat": 44.0582, "lon": -121.3153, "ft": 3650 }, "keep": true },
       "cams": {
         "page": "https://www.tripcheck.com/DynamicReports/Report/Cameras/10",
         "youtube": []

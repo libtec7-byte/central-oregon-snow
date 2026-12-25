@@ -24,7 +24,7 @@ The forecast points are approximate (see `sources` in `data/resorts.json`). Edit
 3. **Snow from water**: rain/snow split from 32°F (all snow) to 37.4°F (all rain), and the Kuchera snow ratio. There's no measured snow ratio for the Cascades yet. Alta's doesn't fit our wetter snow.
 4. **Days 5–15**: average of the 82 ECMWF and GFS ensemble runs, corrected the same way. The ensembles also give the odds of a 6"+ day and the likely range.
 5. **Snow level, alerts, forecast discussion**: NWS (api.weather.gov), for the point's grid cell and office.
-6. **What fell**: the SNOTEL's daily snow-depth change. Mt. Bachelor and Tumalo use Mt. Bachelor's own snow report. Bend uses CoCoRaHS volunteers in town, from the NWS Pendleton bulletin (about a week back; the phone keeps older days it has seen).
+6. **What fell**: the SNOTEL's daily snow-depth change. Mt. Bachelor and Tumalo use Mt. Bachelor's own snow report, and Mt. Hood Meadows its own (the last three days; the phone keeps older days it has seen). Bend uses CoCoRaHS volunteers in town, from the NWS Pendleton bulletin (about a week back; the phone keeps older days it has seen).
 
 Days run 6 pm to 6 pm, OpenSnow's convention.
 

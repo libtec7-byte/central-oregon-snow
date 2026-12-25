@@ -212,12 +212,15 @@ async function nwsGrid(r) {
   return r.nws;
 }
 
-// Bend's report only reaches back about a week, so the phone keeps the days it has seen, up to 30
+// Bend's report only reaches back about a week and Meadows' three days, so the phone keeps the days it
+// has seen, up to 30. A day read off a longer total never replaces that morning's own 24 h number
 function keepReport(id, history) {
   const key = `${id}-report-days`;
   let old = [];
   try { old = JSON.parse(localStorage.getItem(key)) || []; } catch { /* storage unavailable */ }
-  const days = Object.values(Object.fromEntries([...old, ...history].map(h => [h.date, h]))).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+  const byDate = {};
+  for (const h of [...old, ...history]) if (!(h.derived && byDate[h.date] && !byDate[h.date].derived)) byDate[h.date] = h;
+  const days = Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
   try { localStorage.setItem(key, JSON.stringify(days)); } catch { /* quota or private mode */ }
   return days;
 }
@@ -262,7 +265,7 @@ async function fetchAll(force, resortId = 'bachelor', onSaved) {
   const settled = await Promise.allSettled(Object.values(forecastJobs));
   const out = { at: Date.now(), data: {}, errors: {} };
   settled.forEach((s, i) => s.status === 'fulfilled' ? (out.data[names[i]] = s.value) : (out.errors[names[i]] = String(s.reason?.message || s.reason)));
-  if (r.kind === 'town' && out.data.report?.history) out.data.report.history = keepReport(r.id, out.data.report.history);
+  if (r.report?.keep && out.data.report?.history) out.data.report.history = keepReport(r.id, out.data.report.history);
   if (out.data.afd) out.data.afd = { productText: out.data.afd.productText, issuanceTime: out.data.afd.issuanceTime, issuingOffice: out.data.afd.issuingOffice };
   if (out.data.nws) {
     const p = out.data.nws.properties;
@@ -542,7 +545,7 @@ async function getHindcast(r, calib, days = 16) {
   const own = !!r.report, far = !own && (r.snotel?.km || 0) > 3;
   const spot = own && r.report.at ? r.report.at : far ? r.snotel : null;
   const at = spot ? { lat: spot.lat, lon: spot.lon, elevM: Math.round(spot.ft * 0.3048) } : r.point;
-  const key = `${r.id}-hindcast-4`;
+  const key = `${r.id}-hindcast-5`;
   try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3 * 3600e3) return c; } catch { /* fetch fresh */ }
   const q = omQuery({
     hourly: HINDCAST_VARS.map(v => `${v}_previous_day1`).join(','), models: MODELS.map(m => m.id).join(','),
@@ -571,8 +574,8 @@ async function getHindcast(r, calib, days = 16) {
   const nowMs = Date.now();
   h.time.forEach((t, i) => {
     if (Date.parse(t + 'Z') > nowMs) return;
-    // Open-Meteo's hour t is the hour up to t, so a 7 am-7 am day ends with the 7:00 hour
-    const day = own ? dateOf(localKey(new Date(Date.parse(t + 'Z') - 8 * 3600e3), tz)) : stdDate(t), lk = localOf(t);
+    // Open-Meteo's hour t is the hour up to t, so a 7 am-7 am day ends with the 7:00 hour (Meadows: 5 am)
+    const day = own ? dateOf(localKey(new Date(Date.parse(t + 'Z') - ((r.report.hour ?? 7) + 1) * 3600e3), tz)) : stdDate(t), lk = localOf(t);
     const f = flowAcc[stdDate(t)], sector = f ? flowSector((Math.atan2(f[0], f[1]) * 180 / Math.PI + 360) % 360) : null;
     const snow = {}, water = {};
     for (const m of MODELS) {

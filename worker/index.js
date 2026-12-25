@@ -65,6 +65,7 @@ const REPORTS = { bachelor: BACHELOR, tumalo: BACHELOR };   // Tumalo is across 
 async function snowReport(url) {
   const id = url.searchParams.get('r'), src = REPORTS[id];
   if (id === 'bend') return bendReport();
+  if (id === 'meadows') return meadowsReport();
   const json = (o, status = 200, age = 1800) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });
   if (!src) return json({ error: 'no report for this place' }, 404);
   const cache = caches.default, key = new Request(`https://report.cache/${id}`);
@@ -87,6 +88,43 @@ async function snowReport(url) {
   history.reverse();
   const top = rows.find(x => x.location?.name === 'Primary');
   const res = json({ name: 'Mt. Bachelor snow report', history, latest: top ? { reported: top.date, base: top.base_depth, ...top.computed } : null });
+  await cache.put(key, res.clone());
+  return res;
+}
+
+// Mt. Hood Meadows' own report, from the API its mountain report page reads. It has no history, only
+// the 24, 48 and 72 hours to the morning's report (posted about 5 am), so the last three days are the
+// steps between those, each filed under the day before; the phone keeps older ones (forecast-data.js).
+// `derived` marks the two worked out from a longer total. A report changed after noon no longer ends in
+// the morning, so its totals aren't filed under a day.
+const MEADOWS = 'https://www.skihood.com/api/weather/report?includeResortInfo=true&includeSnowInfo=true';
+export function parseMeadows(body) {
+  const z = body?.data?.snow?.snowZones?.find(x => x.name === 'Base Area');
+  if (!z?.lastModified) throw new Error('no base area snow');
+  const v = k => z[k]?.countryUnit === 'INCH' && Number.isFinite(z[k].countryValue) ? z[k].countryValue : null;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(z.lastModified)).map(x => [x.type, x.value]));
+  const reported = `${p.year}-${p.month}-${p.day}`, base = v('snowTotalDepth');
+  const back = n => { const t = new Date(reported + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); };
+  const totals = [0, v('freshSnowFallDepth24H'), v('freshSnowFallDepth48H'), v('freshSnowFallDepth72H')], history = [];
+  if (+p.hour < 12) for (let n = 1; n <= 3; n++) {
+    if (totals[n] == null || totals[n - 1] == null) break;
+    history.unshift({ date: back(n), reported: back(n - 1), snow: Math.max(0, totals[n] - totals[n - 1]), base: n === 1 ? base : null, ...(n > 1 ? { derived: true } : {}) });
+  }
+  return { name: 'Mt. Hood Meadows snow report', history, latest: { reported: z.lastModified, base, '7_day': v('freshSnowFallDepth7D'), total: v('snowFallDepthCompleteSeason') } };
+}
+async function meadowsReport() {
+  const json = (o, status, age) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${age}` } });
+  const cache = caches.default, key = new Request('https://report.cache/meadows');
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let out;
+  try {
+    const r = await fetch(MEADOWS, { headers: UA, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`${r.status}`);
+    out = parseMeadows(await r.json());
+  } catch (e) { return json({ error: `report didn't answer: ${e.message || e}` }, 502, 0); }
+  const res = json(out, 200, 1800);
   await cache.put(key, res.clone());
   return res;
 }
