@@ -542,7 +542,7 @@ async function getHindcast(r, calib, days = 16) {
   const own = !!r.report, far = !own && (r.snotel?.km || 0) > 3;
   const spot = own && r.report.at ? r.report.at : far ? r.snotel : null;
   const at = spot ? { lat: spot.lat, lon: spot.lon, elevM: Math.round(spot.ft * 0.3048) } : r.point;
-  const key = `${r.id}-hindcast-3`;
+  const key = `${r.id}-hindcast-4`;
   try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3 * 3600e3) return c; } catch { /* fetch fresh */ }
   const q = omQuery({
     hourly: HINDCAST_VARS.map(v => `${v}_previous_day1`).join(','), models: MODELS.map(m => m.id).join(','),

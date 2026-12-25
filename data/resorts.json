@@ -1,12 +1,12 @@
 {
   "what": "Each place's forecast point, nearest SNOTEL, avalanche center and cams, with sources. The NWS grid cell is looked up at run time from api.weather.gov/points (forecast-data.js), so it isn't stored here.",
   "sources": {
-    "bachelor": "Base 5,700 ft (West Village) and summit 9,065 ft (NWS Portland Cascades elevation list; snowpnw.pages.dev). Forecast point: halfway between base and summit, on the north side of the mountain below Pine Marten (approximate; Bill to check). SNOTEL: Three Creeks Meadow 815:OR:SNTL, 5,690 ft, 44.1442, -121.641 (NRCS; OpenSnow lists it as Bachelor's nearest).",
+    "bachelor": "Base 5,700 ft (bottom of the Northwest lift, the lowest point; West Village is about 6,300 ft) and summit 9,065 ft (NWS Portland Cascades elevation list; snowpnw.pages.dev). Forecast point: halfway between base and summit, on the north side of the mountain below Pine Marten (approximate; Bill to check). SNOTEL: Three Creeks Meadow 815:OR:SNTL, 5,690 ft, 44.1442, -121.641 (NRCS; OpenSnow lists it as Bachelor's nearest).",
     "hoodoo": "Base 4,668 ft, top 5,703 ft (skihoodoo.com). Forecast point: halfway between, on Hoodoo Butte's northeast face (approximate). SNOTEL: Hogg Pass 526:OR:SNTL, 4,800 ft, 44 deg 25 min N 121 deg 51 min W (NRCS site page).",
     "meadows": "Base 4,523 ft, summit 7,300 ft, main lodge 5,366 ft at 45.3318, -121.6650 (Wikipedia, USGS GNIS via topozone). Forecast point: halfway between base and summit, just above the main lodge (approximate). SNOTEL: Mt Hood Test Site 651:OR:SNTL, 5,380 ft, 45 deg 19 min N 121 deg 43 min W (NRCS site page).",
     "tumalo": "Summit 7,779 ft at 44.0054, -121.6427 (USGS GNIS / Wikipedia). Dutchman Flat 6,279 ft at 44.0104, -121.6711 (USGS GNIS via TopoQuest). Forecast point: east bowl, halfway between the sno-park and the summit (approximate). SNOTEL: Three Creeks Meadow (above).",
     "tamrim": "Tam McArthur Rim above Three Creek Lake, USGS Broken Top quad. Lake about 6,550 ft, rim top about 7,700 ft; point on the rim's north-facing slopes (approximate, Bill to check). SNOTEL: Three Creeks Meadow (above), about 4 km away.",
-    "report": "Mt. Bachelor's own daily 7 am snow report (24 h new snow, base depth), from the API its mountain report page reads, api.mtbachelor.com/api/v1/dor/drupal/snow-reports (location Primary), history back to Oct 2024. Used for Bachelor's and Tumalo's What fell instead of the Three Creeks Meadow SNOTEL (Bill, Dec 2026); Tam Rim keeps the SNOTEL. Bachelor measures at West Village, 5,700 ft (Bill), so the day-before forecast is checked there (point approximate).",
+    "report": "Mt. Bachelor's own daily 7 am snow report (24 h new snow, base depth), from the API its mountain report page reads, api.mtbachelor.com/api/v1/dor/drupal/snow-reports (location Primary), history back to Oct 2024. Used for Bachelor's and Tumalo's What fell instead of the Three Creeks Meadow SNOTEL (Bill, Dec 2026); Tam Rim keeps the SNOTEL. Bachelor measures at West Village, about 6,300 ft (USGS-based elevation tiles; the snow stake cam is listed at 1,947 m), so the day-before forecast is checked there (point approximate).",
     "bend": "City of Bend, downtown (44.0582, -121.3153, about 3,650 ft; approximate). A town, so no base or summit, avalanche link or SNOTEL: the nearest SNOTEL, Three Creeks Meadow, is 28 km away and 2,000 ft higher. What fell comes from CoCoRaHS volunteers in town, who measure 24 h new snow around 7 am, via the NWS Pendleton bulletin LCOPDT on api.weather.gov (which keeps about a week). Used: those named within 4 miles of Bend at 3,500 to 3,900 ft, middle value of the day.",
     "avalanche": "Central Oregon Avalanche Center (coavalanche.org) covers the Central Cascades; Northwest Avalanche Center (nwac.us) covers Mt Hood.",
     "cams": "Each area's own webcam page: mtbachelor.com/the-mountain/webcams (pictures from api.mtbachelor.com), hoodoo.com/the-mountain/webcams (pictures from santiampsp.org, the Santiam Pass Ski Patrol), skihood.com/mountain-report/mountain-cams (live video only, so the app links to it). Century Drive road cams from ODOT TripCheck. Tam Rim has no cam of its own, so it shows Bachelor's. Checked 2026-12-18; skimountaineer.com was dropped because its HTTPS certificate is invalid."
@@ -23,7 +23,7 @@
       "peak_ft": 9065,
       "opening": null,
       "site": "https://www.mtbachelor.com",
-      "report": { "name": "Mt. Bachelor snow report", "url": "https://www.mtbachelor.com/the-mountain/mountain-report/", "where": "West Village", "at": { "lat": 43.9793, "lon": -121.6883, "ft": 5700 } },
+      "report": { "name": "Mt. Bachelor snow report", "url": "https://www.mtbachelor.com/the-mountain/mountain-report/", "where": "West Village", "at": { "lat": 44.0031, "lon": -121.6769, "ft": 6300 } },
       "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 17.5 },
       "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
       "cams": {
@@ -98,7 +98,7 @@
       "base_ft": 6279,
       "peak_ft": 7779,
       "opening": null,
-      "report": { "name": "Mt. Bachelor snow report", "url": "https://www.mtbachelor.com/the-mountain/mountain-report/", "where": "West Village", "at": { "lat": 43.9793, "lon": -121.6883, "ft": 5700 } },
+      "report": { "name": "Mt. Bachelor snow report", "url": "https://www.mtbachelor.com/the-mountain/mountain-report/", "where": "West Village", "at": { "lat": 44.0031, "lon": -121.6769, "ft": 6300 } },
       "snotel": { "name": "Three Creeks Meadow", "triplet": "815:OR:SNTL", "ft": 5690, "lat": 44.1442, "lon": -121.641, "km": 15.1 },
       "avy": { "name": "Central Oregon Avalanche Center", "short": "COAC", "url": "https://www.coavalanche.org" },
       "cams": {
